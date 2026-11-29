@@ -20,7 +20,8 @@
   if (!sections.length) return;
   const links = document.querySelectorAll('.site-nav a[data-target]');
   const activateSection = () => {
-    const requested = window.location.hash.slice(1);
+    // #misc was renamed to #blog; keep old links working.
+    const requested = window.location.hash.slice(1).replace(/^misc$/, 'blog');
     const target = sections.find(section => section.id === requested)?.id || 'home';
     sections.forEach(section => {
       section.classList.toggle('active', section.id === target);
