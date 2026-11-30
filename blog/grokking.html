@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How many entries of a group’s multiplication table does a transformer need to see? | Ayan Nath</title>
+  <meta name="author" content="Ayan Nath">
+  <meta name="description" content="A rule-based baseline for learning the multiplication table of a finite group, and a test of whether a transformer needs more data when the group is non-abelian.">
+  <link rel="icon" type="image/x-icon" href="../assets/icons/favicon-v2.ico" sizes="16x16 32x32 48x48 64x64 256x256">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" sizes="any">
+  <script src="../assets/js/theme.js?v=1"></script>
+  <link rel="stylesheet" href="../assets/css/main.css?v=11">
+  <script src="../assets/js/site.js?v=3" defer></script>
+  <script src="../assets/js/math.js"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --c-comm: #3775ba;
+      --c-noncomm: #b64342;
+      --grid-color: #e6dfd4;
+    }
+    [data-theme="dark"] {
+      --c-comm: #6a98d4;
+      --c-noncomm: #d9625f;
+      --grid-color: #3a332f;
+    }
+    .post-dek { margin-bottom: 7.2px; color: var(--muted-color); }
+    .tldr { margin: 0 0 7.2px; padding: 14.4px 0 3.6px; border-top: 1px solid var(--rule-color); border-bottom: 1px solid var(--rule-color); font-size: 16px; line-height: 1.6; }
+    .tldr-label { margin: 0 0 5.4px; color: var(--muted-color); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .tldr ul { margin: 0 0 10.8px; }
+    .tldr p:not(.tldr-label) { margin: 0 0 10.8px; }
+    .tldr li { margin-bottom: 7.2px; }
+    .remark { margin: 21.6px 0; padding: 1.8px 0 1.8px 16.2px; border-left: 2px solid var(--rule-color); color: var(--muted-color); font-size: 16px; line-height: 1.6; }
+    .remark p { margin: 0 0 10.8px; }
+    .remark p:last-child { margin-bottom: 0; }
+    .remark-label { color: var(--text-color); font-style: italic; }
+    .post .table-scroll { margin: 19.8px 0 23.4px; }
+    .post table { overflow-wrap: normal; }
+    .groups-table { font-size: 15.3px; }
+    .groups-table td, .groups-table th { padding: 8.1px 9px; }
+    .post .refs li { margin-bottom: 7.2px; font-size: 14.4px; line-height: 1.5; }
+    .post .refs a { text-underline-offset: 2.7px; }
+
+    figure.fig { margin: 32.4px 0 28.8px; }
+    .fig-plot { position: relative; }
+    .fig-plot svg { display: block; overflow: visible; }
+    .fig-plot:focus-visible { outline: 2px solid var(--highlight-color); outline-offset: 3.6px; }
+    figcaption { margin-top: 10.8px; color: var(--muted-color); font-size: 15.3px; line-height: 1.55; }
+    .fig-num { color: var(--text-color); }
+    .legend { display: flex; flex-wrap: wrap; gap: 3.6px 19.8px; margin: 10.8px 0 0; padding: 0; list-style: none; color: var(--muted-color); font-size: 14.4px; line-height: 1.4; }
+    .legend li { display: flex; align-items: center; gap: 7.2px; margin: 0; }
+    .legend svg { flex: none; overflow: visible; }
+    details.data { margin-top: 9px; font-size: 14.4px; }
+    details.data summary { width: fit-content; color: var(--muted-color); cursor: pointer; }
+    details.data summary:hover { color: var(--highlight-color); }
+    details.data .table-scroll { margin: 7.2px 0 0; }
+    .data-table { font-size: 14.5px; font-variant-numeric: tabular-nums; }
+    .data-table th, .data-table td { padding: 5.4px 9px; }
+    .data-table .num { text-align: right; }
+    .data-table th, .data-table td { white-space: nowrap; }
+    .halo { paint-order: stroke; stroke: var(--bg-color); stroke-width: 5px; stroke-linejoin: round; }
+    @media (max-width: 600px) {
+      .data-table, .groups-table { table-layout: auto; }
+      .data-table th:nth-child(n), .groups-table th:nth-child(n) { width: auto; }
+      .groups-table { font-size: 14px; }
+      .groups-table td, .groups-table th { padding: 8px 6px; }
+      .tldr { font-size: 15px; }
+      .post .refs li { font-size: 14px; }
+    }
+
+    svg text { font-family: inherit; }
+    .ax-tick, .ax-title, .ann { fill: var(--muted-color); font-size: 13.5px; }
+    .ax-tick { font-variant-numeric: tabular-nums; }
+    .row-label { fill: var(--text-color); font-size: 15px; }
+    .row-sub { fill: var(--muted-color); font-size: 13px; }
+    .gridline { stroke: var(--grid-color); stroke-width: 1; }
+    .axisline { stroke: var(--muted-color); stroke-width: 1.5; stroke-linecap: square; }
+    .refline { stroke: var(--muted-color); stroke-width: 1.2; stroke-dasharray: 2 3; }
+    .crosshair { stroke: var(--muted-color); stroke-width: 1; }
+    .s-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .s-comm { stroke: var(--c-comm); }
+    .s-noncomm { stroke: var(--c-noncomm); }
+    .f-comm { fill: var(--c-comm); }
+    .f-noncomm { fill: var(--c-noncomm); }
+    .ring { stroke: var(--bg-color); stroke-width: 1.5; }
+    .hollow { fill: var(--bg-color); stroke-width: 2; }
+    .whisker { stroke-width: 2; }
+    .s-line.thin { stroke-width: 1.5; }
+    .s-train { stroke: var(--muted-color); stroke-width: 1; opacity: 0.45; }
+    .s-muted { stroke: var(--muted-color); }
+    .f-muted { fill: var(--muted-color); }
+    .tick-one { stroke: #5f564e; stroke-width: 2.5; }
+    .tick-rep { stroke: #ab9d90; stroke-width: 2.5; }
+    [data-theme="dark"] .tick-one { stroke: #c9beb5; }
+    [data-theme="dark"] .tick-rep { stroke: #7f7168; }
+    .hit { fill: transparent; cursor: default; }
+
+    .tip { position: absolute; z-index: 3; padding: 7.2px 9px; border: 1px solid var(--rule-color); background: var(--bg-color); box-shadow: 0 2px 9px rgba(0, 0, 0, 0.12); color: var(--muted-color); font-size: 13.5px; line-height: 1.45; white-space: nowrap; pointer-events: none; }
+    .tip-head { margin-bottom: 2px; color: var(--muted-color); }
+    .tip-row { display: flex; align-items: center; gap: 7.2px; }
+    .tip-row b { min-width: 2.8em; color: var(--text-color); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .post-layout { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); column-gap: 43.2px; }
+    .toc { position: sticky; top: 86px; align-self: start; max-height: calc(100vh - 122px); overflow-y: auto; padding-top: 7.2px; font-size: 14.5px; line-height: 1.4; }
+    .toc-label { margin: 0 0 9px; color: var(--muted-color); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .toc ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--rule-color); }
+    .toc li { margin: 0; }
+    .toc a { display: block; margin-left: -1px; padding: 3.6px 0 3.6px 10.8px; border-left: 2px solid transparent; color: var(--muted-color); text-decoration: none; }
+    .toc a:hover { color: var(--highlight-color); }
+    .toc a.active { border-left-color: var(--highlight-color); color: var(--text-color); }
+    .toc a:focus-visible { outline-offset: 1px; }
+    @media (max-width: 899px) {
+      .post-layout { display: block; }
+      .toc { display: none; }
+    }
+    .post h3, figure.fig { scroll-margin-top: 21.6px; }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    .toc-inline { display: none; margin: -10.8px 0 25.2px; font-size: 15.3px; line-height: 1.4; }
+    .toc-inline summary { width: fit-content; padding: 7.2px 0; color: var(--muted-color); cursor: pointer; font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .toc-inline summary:hover { color: var(--highlight-color); }
+    .toc-inline ol { margin: 3.6px 0 0; padding: 0; list-style: none; border-left: 1px solid var(--rule-color); }
+    .toc-inline li { margin: 0; }
+    .toc-inline a { display: block; padding: 7.2px 0 7.2px 12.6px; color: var(--muted-color); text-decoration: none; }
+    .toc-inline a:hover { color: var(--highlight-color); }
+    @media (max-width: 899px) { .toc-inline:not([hidden]) { display: block; } }
+    .disclosure { margin: 36px 0 0; padding-top: 12.6px; border-top: 1px solid var(--rule-color); color: var(--muted-color); font-size: 14.5px; line-height: 1.5; }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="topbar">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a class="nav-link" href="../index.html#home">home</a>
+          <a class="nav-link" href="../index.html#research">research</a>
+          <a class="nav-link" href="../index.html#seminars">seminars</a>
+          <a class="nav-link" href="../index.html#notes">notes</a>
+          <a class="nav-link active" href="./" aria-current="page">blog</a>
+        </nav>
+        <button id="theme-toggle" type="button" aria-label="Switch color theme">
+          <svg class="icon sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+          </svg>
+          <svg class="icon moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+      <h1 class="site-title"><a href="../index.html#home">Ayan Nath</a></h1>
+    </header>
+    <div class="post-layout">
+    <main class="content article post">
+<h2 class="post-title">How many entries of a group’s multiplication table does a transformer need to see?</h2>
+<p class="post-dek">Rule-based algorithm to complete multiplication tables of finite groups; does the transformer require more if the groups are non-abelian?</p>
+<p class="post-meta"><i>27th November 2026</i></p>
+<details class="toc-inline" hidden><summary>Contents</summary></details>
+
+<div class="tldr">
+<p class="tldr-label">Summary</p>
+<ul>
+  <li>A simple rule-based algorithm fills in the multiplication table of a group of order $n$ from around $0.71\,n^{3/2}$ random entries. It only ever combines 2 known entries that share a row or a column. A random graph heuristic predicts the constant 0.71, and simulations on all 6 groups agree. Steinberg’s results for $\mathbf Z/p\mathbf Z$ are also broadly in line with an exponent of $3/2$, though I do not know whether there is any deep reason for this.</li>
+  <li>A 1-layer transformer typically needs between $2.7\,n^{3/2}$ and $3.2\,n^{3/2}$ entries for the cyclic groups of order 60, 120 and 168, so roughly 4 times more than the rule-based algorithm. For the 3 corresponding non-abelian groups this increases by a further factor of 1.7-2.2; no such increase for the rule-based algorithm.</li>
+  <li>Fitting a power law gives an exponent of 1.67 over the 3 cyclic groups and 1.91 over the 3 non-abelian ones. Obviously this is far too few points to be confident about any exponent, but the non-abelian thresholds look nearer to $n^2$, which the rule-based algorithm does not account for. Of course, all models were run with equal widths, so at least some of this difference could be due to lack of capacity.</li>
+</ul>
+</div>
+
+<h3 id="question">Question</h3>
+<p>Given $m$ entries chosen uniformly at random from the group multiplication table (with group elements relabelled arbitrarily), complete the remaining entries. How many entries will be needed? I give 2 answers: one from a simple algorithm, which makes no distinction between abelian and non-abelian groups, and one measured empirically for a fairly small neural network, where the question is whether the answer depends on the group being non-abelian.</p>
+<p>Much work has been done for this task on $\mathbf Z/p\mathbf Z$. A small network trained on $a+b \bmod p$ will first memorize its training entries and only much later generalize to the rest. This “grokking” (<a href="https://arxiv.org/abs/2201.02177" target="_blank">Power et al. 2022</a>) was analysed by <a href="https://arxiv.org/abs/2301.05217" target="_blank">Nanda et al. (2023)</a>, who showed that a one-layer network learns to compute $a+b \bmod p$ by representing some small set of values of $e^{2\pi i ka/p}$ as rotations of $\mathbf R^2$ and multiplying to obtain values of $e^{2\pi i k(a+b)/p}$, then returning the unique element with the corresponding set of rotations. <a href="https://jasteinberg.github.io/blog/2026/grokking-phase-diagram/" target="_blank">Steinberg (2026)</a> varies the prime from 31 to 113 and asks how many entries must be given to elicit generalization. This threshold grows roughly like $2.7\,p^{3/2}$, while directly fitting a power law gives exponent 1.42, and Steinberg rightly calls this suggestive rather than settled, given less than a 4-fold range in size of prime.</p>
+<p>There is no obvious benchmark for how well this is done, and I know of no such measurement for non-abelian groups. I describe a basic algorithm, which explains at least one way of getting an exponent of $3/2$. I also run the same 1-layer network for 3 orders, each time with an abelian and a non-abelian group.</p>
+<p id="setup">At each of orders 60, 120 and 168 I compare the cyclic group with a non-abelian group, namely $A_5$, $S_5$ and $\mathrm{PSL}_2(\mathbf F_7)$ respectively. Networks trained on groups seem to build their solutions out of representations, so the final column gives the dimensions of the irreducible complex representations. In the abelian case these correspond simply to the various $a\mapsto e^{2\pi i ka/n}$, that is, rotations of the plane as used by the network discussed above, whereas the others range up to dimension 8.</p>
+
+<div class="table-scroll" role="region" aria-label="The six groups" tabindex="0">
+<table class="groups-table">
+  <thead>
+  <tr><th scope="col">Group</th><th scope="col">Order</th><th scope="col">Abelian</th><th scope="col">Irreducible representations</th></tr>
+  </thead>
+  <tbody>
+  <tr><td>$\mathbf Z/60\mathbf Z$</td><td>60</td><td>yes</td><td>60 of dimension 1</td></tr>
+  <tr><td>$A_5$</td><td>60</td><td>no</td><td>dimensions 1, 3, 3, 4, 5</td></tr>
+  <tr><td>$\mathbf Z/120\mathbf Z$</td><td>120</td><td>yes</td><td>120 of dimension 1</td></tr>
+  <tr><td>$S_5$</td><td>120</td><td>no</td><td>dimensions 1, 1, 4, 4, 5, 5, 6</td></tr>
+  <tr><td>$\mathbf Z/168\mathbf Z$</td><td>168</td><td>yes</td><td>168 of dimension 1</td></tr>
+  <tr><td>$\mathrm{PSL}_2(\mathbf F_7)$</td><td>168</td><td>no</td><td>dimensions 1, 3, 3, 6, 7, 8</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The algorithm (or network) is given $m$ entries $(a,b,ab)$ uniformly at random without replacement, and must predict the remaining $n^2-m$. Since the labels are shuffled there is no arithmetic to exploit, and the only way to distinguish $\mathbf Z/60\mathbf Z$ from $A_5$ is via the given entries.</p>
+
+<h3 id="rule-based">Rule-based algorithm</h3>
+<p>The algorithm uses only the following identity, valid in any group: if $ab=c$ and $ab'=c'$ are given entries in the same row, then
+\[ b^{-1}b' \;=\; (ab)^{-1}(ab') \;=\; c^{-1}c'. \]
+Likewise $ab=c$ and $a'b=c'$ in the same column give $a\,a'^{-1}=c\,c'^{-1}$. Commutativity is never used. Note this does not tell us $b^{-1}b'$ itself, only that the pairs $(b,b')$ and $(c,c')$ have equal quotients.</p>
+<p>To keep track of this, take the graph whose vertices are the $n^2$ ordered pairs $(u,v)$ of symbols, with $u^{-1}v$ the <em>left quotient</em> of $(u,v)$. Every instance of the row identity adds edges $(b,b')$–$(c,c')$ and $(b',b)$–$(c',c)$, hence left quotients are constant on connected components. The column identity similarly gives a graph for right quotients $uv^{-1}$, and the algorithm simply maintains the components of both graphs as edges are added.</p>
+<p>Prediction of an unknown entry $xy$ then works as follows. Pick a given entry $xy'=z$ in the same row and look in the component of $(y',y)$ for some pair $(z,w)$; if there is one then $z^{-1}w=y'^{-1}y$, so $w=z\,y'^{-1}y=xy$. The column is handled the same way using right quotients. So the algorithm never actually guesses, and any answer it gives is correct; the only question is how often it can give one.</p>
+<p>The threshold can be estimated heuristically. There are roughly $m/n$ given entries per row, every ordered pair of which gives an edge, so about $n(m/n)^2=m^2/n$ edges in total. Edges only ever join pairs with the same quotient, so the graph is really $n$ separate graphs on $n$ vertices each (one per value of the quotient), with around $m^2/n^2$ edges each, i.e. mean degree $2m^2/n^3$. A query succeeds when 2 particular vertices of one of these are connected, which is likely once there is a giant component, and for a random graph this appears at mean degree 1 (<a href="https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93R%C3%A9nyi_model" target="_blank">Erdős–Rényi</a>). Hence
+\[ \frac{2m^2}{n^3}=1 \quad\Longleftrightarrow\quad m^\ast=\frac{n^{3/2}}{\sqrt2}\approx 0.71\,n^{3/2}. \]
+Below $m^\ast$ the components are small and few queries succeed. Above $m^\ast$ each of the 2 vertices lies in the giant component with positive probability, and since each query gets around $\sqrt n$ attempts from its row and the same again from its column, almost all queries succeed. Of course the edges are not independent, as all edges coming from the same given entry are correlated, so this is only a heuristic. I will call this mechanism <em>pairing</em>, since it only ever combines 2 given entries at a time.</p>
+
+<figure class="fig" id="fig1">
+  <div class="fig-plot" id="fig1-plot" tabindex="0" role="img" aria-label="Line chart: fraction of unknown entries the rule-based algorithm answers in one pass, against m divided by n to the 3/2, for six groups. All six curves cross 50 percent near 0.70, next to the estimate 0.71."></div>
+  <ul class="legend">
+    <li><svg width="30" height="12" aria-hidden="true"><line x1="0" y1="6" x2="30" y2="6" class="s-line s-comm"/><circle cx="15" cy="6" r="4" class="f-comm ring"/></svg><span>abelian: $\mathbf Z/60\mathbf Z$, $\mathbf Z/120\mathbf Z$, $\mathbf Z/168\mathbf Z$</span></li>
+    <li><svg width="30" height="12" aria-hidden="true"><line x1="0" y1="6" x2="30" y2="6" class="s-line s-noncomm"/><rect x="11" y="2" width="8" height="8" class="f-noncomm ring"/></svg><span>non-abelian: $A_5$, $S_5$, $\mathrm{PSL}_2(\mathbf F_7)$</span></li>
+    <li><svg width="30" height="12" aria-hidden="true"><line x1="15" y1="0" x2="15" y2="12" class="refline"/></svg><span>heuristic estimate</span></li>
+  </ul>
+  <figcaption><span class="fig-num">Figure 1.</span> Fraction of unknown entries the rule-based algorithm answers in a single pass, against $m/n^{3/2}$ (5 random training sets per point, 600 unknown entries each). All 6 groups reach one half at roughly $0.70\,n^{3/2}$, compared with the estimate $n^{3/2}/\sqrt2\approx0.71\,n^{3/2}$.</figcaption>
+</figure>
+
+<p>In all 6 groups half the unknown entries are answered at $m\approx0.70\,n^{3/2}$ (<a href="#fig1">Figure 1</a>), so the heuristic is off by only $0.01\,n^{3/2}$ and gets the constant as well as the exponent. Abelian and non-abelian groups of equal order give the same curve, which is to be expected given that the argument only uses the order. An algorithm which knew the group to be abelian could of course do better, since then $ab=c$ also gives $ba=c$, but this one is not told.</p>
+<aside class="remark">
+<p><span class="remark-label">Remark (random sparse linear equations).</span> I am not sure how much to read into it, but the exponent $3/2$ is familiar from elsewhere. For $\mathbf Z/n\mathbf Z$ a given entry is the linear equation $x_c=x_a+x_b$ in 3 of the $n$ unknowns $x_s$, so one is solving a random 3-sparse linear system, the analogue of random 3-XOR. With noiseless data and $n$ prime, Gaussian elimination needs only about $n$ equations (the algebraic algorithm below). The $3/2$ appears in the noisy version, with some equations wrong, and in the closely related problem of certifying that a random system has no solution: here spectral methods and sum-of-squares need around $n^{k/2}$ equations in $k$ unknowns each, up to log factors (<a href="https://arxiv.org/abs/1505.04383" target="_blank">Allen, O’Donnell and Witmer 2015</a>), and there is good evidence one cannot do much better efficiently (<a href="https://arxiv.org/abs/1501.06521" target="_blank">Barak and Moitra 2016</a>; <a href="https://arxiv.org/abs/1701.04521" target="_blank">Kothari et al. 2017</a>). For $k=3$ the mechanism is much like pairing: 2 equations sharing a variable combine into 1 in 4 unknowns, these give a graph on pairs of variables, and from $m$ equations one gets roughly $m^2/n$ of them. So $n^{3/2}$ looks like the natural scale for algorithms combining examples locally as opposed to doing exact algebra; whether a trained transformer counts as such I cannot say.</p>
+<p>Steinberg suggests an explanation via the network’s algorithm: one would expect roughly $p^{3/2}$ if it needs on the order of $p$ constraints to fix its frequencies $k$, plus a further factor of around $\sqrt p$ in redundancy to win the race against memorization, although this is left for further study. Pairing gives another reading of the same factor, namely that around $n$ equations determine the table and $\sqrt n$ is the price of using them 2 at a time.</p>
+</aside>
+
+<h3 id="lower-bound">Repeated passes and a lower bound</h3>
+<p>A single pass uses each pair of given entries once. Adding every derived entry back in and repeating until nothing new follows brings the threshold down to $1.4n$ at order 60 and $2.1n$ to $2.3n$ at order 168 (see <a href="#fig5">Figure 5</a> for all groups). Divided by $n^{3/2}$ this is 0.16-0.19 for all 6 groups, and a least-squares fit gives $m^\ast\propto n^{1.41}$; so at least over this range, repeated passes improve the constant by a factor of around 4 rather than the exponent. In simulations at orders 60 and 120, a run with repeated passes either stalls having answered less than a tenth of the unknown entries, or answers more than four fifths, rather like bootstrap percolation. I have no derivation of this threshold, and at these orders it cannot be distinguished from $n^{3/2}$ over some power of $\log n$.</p>
+<p>For a lower bound, note that since the labels are shuffled, even an algorithm that knows the group has $n!/|\mathrm{Aut}(G)|$ possible tables to choose between, and an entry carries at most $\log_2 n$ bits. Recovering the table therefore needs at least about $\log_2(n!)/\log_2 n$ entries, which is roughly $0.8n$ here. Somewhere between this and the rule-based algorithm is the algebraic algorithm for cyclic groups of prime order $p$: give each symbol an unknown $x_s\in\mathbf F_p$, read each given entry $(a,b,c)$ as $x_c=x_a+x_b$, and solve by Gaussian elimination. It depends on commutativity, so I include it only for reference.</p>
+
+<figure class="fig" id="fig2">
+  <div class="fig-plot" id="fig2-plot" role="img" aria-label="Dot plot on a log scale of how many entries of the 12,769-entry table of Z/113Z each algorithm needs, largest at the top, with dotted lines at the counting lower bound of about 90 entries and at the whole table."></div>
+  <ul class="legend">
+    <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" class="f-comm"/></svg>measured for this post</li>
+    <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" class="hollow s-comm"/></svg>Steinberg (2026)</li>
+  </ul>
+  <figcaption><span class="fig-num">Figure 2.</span> Entries of the $\mathbf Z/113\mathbf Z$ table (12,769 total) needed by each algorithm, log scale. For the rule-based algorithm this is the point at which half the unknown entries are answered, and for the transformer the point at which the median seed reaches 95% test accuracy, within 40,000 epochs (Steinberg) or 30,000 steps (mine). The rule-based curves are steep enough that the ordering does not depend on these choices. The dotted lines mark the lower bound $\log_2(113!)/\log_2 113\approx90$ and the whole table.</figcaption>
+</figure>
+
+<p>So on $\mathbf Z/113\mathbf Z$ (<a href="#fig2">Figure 2</a>) the transformer is a long way above the lower bound, needing around 4 times what a single pass of the rule-based algorithm needs, and 16-17 times what repeated passes need.</p>
+
+<h3 id="networks">Transformer</h3>
+<p>The rule-based threshold only depends on the order of the group. For the network I expected non-abelian groups to be harder: networks trained on groups apparently build their solutions out of representations (<a href="https://arxiv.org/abs/2302.03025" target="_blank">Chughtai et al. 2023</a>) or cosets (<a href="https://arxiv.org/abs/2312.06581" target="_blank">Stander et al. 2024</a>), and in the first case $A_5$ requires $3\times3$ up to $5\times5$ matrices where $\mathbf Z/60\mathbf Z$ makes do with rotations of the plane. I fixed in advance what would count as a difference, namely that the 90% bootstrap intervals of the 2 thresholds in a pair are disjoint.</p>
+<p>I use the 1-layer transformer of <a href="https://arxiv.org/abs/2301.05217" target="_blank">Nanda et al. (2023)</a>, which Steinberg also uses, at varying width. Here the width is 128, with 4 attention heads, a ReLU MLP of width 512, no LayerNorm, and the answer read from the logits at an “=” token after $a$ and $b$. Training is full-batch AdamW (learning rate $10^{-3}$, betas $(0.9, 0.98)$, weight decay 1.0, 10 warm-up steps) on a fraction $f$ of the entries for up to 30,000 steps, and a run counts as a success if test accuracy reaches 95% within that. The relabelling, train/test split and initialization are all redrawn for each seed.</p>
+<p>For each group the threshold $f^\ast_{50}$ is the fraction where the success rate first hits one half, interpolating in $\log f$ (so $m^\ast=f^\ast_{50}n^2$), and the 90% interval is from 1,000 bootstrap resamples of the runs. I started with a coarse grid of 6 fractions and then added 4 more near each crossing, 5 seeds per fraction, with the same settings throughout. I also ran $\mathbf Z/113\mathbf Z$, to compare against Steinberg.</p>
+<p><a href="#fig3">Figure 3</a> has the pair of order 60. All runs fit the training entries within 200 steps, and test accuracy only goes up thousands of steps after that. At the same fraction of the table this happens later for $A_5$ than for $\mathbf Z/60\mathbf Z$, if at all within the budget.</p>
+
+<figure class="fig" id="fig3">
+  <div class="fig-plot" id="fig3-plot" role="img" aria-label="Training curves for Z/60Z and A5 at 40 and 60 percent of the table, five runs each. Training accuracy is near 100 percent from step 200 in every run. At 40 percent all Z/60Z runs reach 95 percent test accuracy between steps 8,000 and 16,000, while the A5 runs stay near zero. At 60 percent the Z/60Z runs succeed within 1,200 steps, and three of the five A5 runs succeed between steps 16,000 and 25,000."></div>
+  <ul class="legend">
+    <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" class="s-line s-comm"/></svg><span>$\mathbf Z/60\mathbf Z$, test accuracy</span></li>
+    <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" class="s-line s-noncomm"/></svg><span>$A_5$, test accuracy</span></li>
+    <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" class="s-line s-train"/></svg><span>training accuracy, every run</span></li>
+  </ul>
+  <figcaption><span class="fig-num">Figure 3.</span> Training curves for the 2 groups of order 60 on 40% and 60% of the table, 5 runs each; a run stops when test accuracy reaches 95% (marker). At 40% all the $\mathbf Z/60\mathbf Z$ runs get there between steps 8,000 and 16,000, while no $A_5$ run gets above 1%. At 60% the $\mathbf Z/60\mathbf Z$ runs take at most 1,200 steps, and 3 of the 5 $A_5$ runs succeed, at steps 16,000-25,000.</figcaption>
+</figure>
+
+<p>Doing this for a range of fractions gives <a href="#fig4">Figure 4</a>. For the cyclic groups of order 60, 120, 168 the thresholds $f^\ast_{50}$ come out at 0.34, 0.27, 0.24, whereas $A_5$, $S_5$ and $\mathrm{PSL}_2(\mathbf F_7)$ give 0.59, 0.54, 0.54. Within each pair the 90% intervals are disjoint (see <a href="#fig5">Figure 5</a>), so by the criterion fixed beforehand all 3 pairs differ, in the direction I expected. On $\mathbf Z/113\mathbf Z$ I get 0.27, against 0.25 for Steinberg.</p>
+
+<figure class="fig" id="fig4">
+  <div class="fig-plot" id="fig4-plot" role="img" aria-label="Three rows, one per order, showing how many of five runs succeed at each training fraction. The cyclic curves rise between fractions of about 0.2 and 0.4; the non-abelian curves rise between about 0.48 and 0.8."></div>
+  <ul class="legend">
+    <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" class="s-line s-comm"/><circle cx="11" cy="5" r="3.5" class="f-comm ring"/></svg><span>cyclic</span></li>
+    <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" class="s-line s-noncomm"/><rect x="7.8" y="1.8" width="6.4" height="6.4" class="f-noncomm ring"/></svg><span>non-abelian</span></li>
+    <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" class="refline"/></svg><span>half the runs</span></li>
+  </ul>
+  <figcaption><span class="fig-num">Figure 4.</span> Runs (out of 5) reaching 95% test accuracy within 30,000 steps, against training fraction $f$; $f^\ast_{50}$ is where a curve first meets the dotted line. The cyclic curves move left as the order grows. The non-abelian ones stay between 0.5 and 0.6 and are also less steep, with $A_5$ and $\mathrm{PSL}_2(\mathbf F_7)$ still having a failing run at $f=0.8$.</figcaption>
+</figure>
+
+<p>Comparing fractions is fine within a pair, as the orders agree, but not across orders. As Steinberg notes, a threshold growing like $n^{3/2}$ is a fraction shrinking like $n^{-1/2}$, which is why everything in <a href="#fig5">Figure 5</a> is divided by $n^{3/2}$. Measured this way the rule-based algorithm needs 0.70 for all groups in a single pass and 0.16-0.19 with repeated passes. For the cyclic groups the transformer needs 2.7-3.2, which is close to Steinberg’s $2.7\,p^{3/2}$ and around 3.8-4.5 times the rule-based algorithm; the non-abelian groups need 4.6, 5.9 and 7.0.</p>
+<p>Least-squares fits over the 3 orders give $m^\ast\propto n^{1.67}$ (cyclic) and $n^{1.91}$ (non-abelian), versus 1.42 for Steinberg’s primes 31-113. With 3 orders spanning a factor of only 2.8 I would not trust either exponent much, but they do suggest the non-abelian thresholds grow almost like the whole table. Equivalently, the ratio within a pair goes from 1.7 at order 60 up to 2.2 at order 168.</p>
+
+<figure class="fig" id="fig5">
+  <div class="fig-plot" id="fig5-plot" role="img" aria-label="For each group, the number of entries each algorithm needs divided by n to the 3/2, on a log scale: grey ticks for the rule-based algorithm and markers with intervals for the transformer. The rule-based ticks line up across groups; the transformer markers stay near 3 for the cyclic groups and rise from about 4.6 to 7 for the non-abelian groups."></div>
+  <ul class="legend">
+    <li><svg width="10" height="16" aria-hidden="true"><line x1="5" y1="1" x2="5" y2="15" class="tick-one"/></svg>rule-based, one pass</li>
+    <li><svg width="10" height="16" aria-hidden="true"><line x1="5" y1="1" x2="5" y2="15" class="tick-rep"/></svg>rule-based, repeated passes</li>
+    <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" class="f-comm"/></svg>transformer, abelian</li>
+    <li><svg width="14" height="14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" class="f-noncomm"/></svg>transformer, non-abelian</li>
+    <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" class="hollow s-comm"/></svg>Steinberg (2026)</li>
+  </ul>
+  <figcaption><span class="fig-num">Figure 5.</span> Entries needed by each algorithm divided by $n^{3/2}$, log scale, so that thresholds growing like $n^{3/2}$ line up. Grey ticks are the rule-based algorithm in a single pass (dark) and with repeated passes (light); markers are the transformer’s $f^\ast_{50}\sqrt n$ with 90% bootstrap intervals, circles cyclic and squares non-abelian, and the dotted line is Steinberg’s fit $2.7\,n^{3/2}$. The rule-based algorithm needs the same for both groups of a given order, whereas the transformer needs 1.7-2.2 times more for the non-abelian one, increasingly so with the order.</figcaption>
+</figure>
+
+<p>All of this depends on the budget, as a run that is still improving at step 30,000 might succeed later. I meant to check this only for order 60, but the non-abelian runs that succeeded often did so late, so I reran all 3 pairs for 60,000 steps at 6 fractions around each crossing (<a href="#fig6">Figure 6</a>). Every threshold drops by 4-9%, and the non-abelian group in each pair still needs more entries, with intervals still disjoint. Between a fifth and a half of the successful runs in each group only reached 95% after step 30,000, so the budget does partly set the thresholds, for abelian and non-abelian groups alike.</p>
+
+<figure class="fig" id="fig6">
+  <div class="fig-plot" id="fig6-plot" role="img" aria-label="For each of the six groups, the threshold with 30,000 and with 60,000 training steps. Every threshold moves slightly to the left, and the non-abelian groups stay well to the right of the cyclic ones."></div>
+  <ul class="legend">
+    <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" class="hollow s-muted"/></svg>30,000 steps</li>
+    <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" class="f-muted"/></svg>60,000 steps</li>
+  </ul>
+  <figcaption><span class="fig-num">Figure 6.</span> $f^\ast_{50}$ for each group with 30,000 steps (hollow) and 60,000 steps (filled). Doubling the budget lowers every threshold by 4-9%, and the gap within each pair stays.</figcaption>
+</figure>
+
+<h3 id="discussion">Discussion</h3>
+<p>In every pair the transformer needs 1.7-2.2 times as many entries for the non-abelian group, while the rule-based algorithm needs the same for both, so the network is picking up on something the algorithm ignores. Possibly it builds its solution from irreducible representations, which are bigger for these groups; possibly it uses $ab=ba$ (which would also help a rule-based algorithm allowed to use it); or the non-abelian solutions might just need more width than I gave them. Telling these apart would need varying the width and looking inside the trained networks, and I have done neither.</p>
+<p>What the rule-based algorithm does give is one concrete way for an exponent of $3/2$ to come about, namely that a query gets answered once 2 pairs are connected via other given entries, which happens once $m^2/n^3$ is of order 1. A transformer doing this would have a threshold scaling the same way. For the cyclic groups it needs 3.8-4.5 times the rule-based algorithm between orders 60 and 168, consistent with the same exponent and a worse constant, but equally consistent with the 1.67 from the power-law fit; 3 orders cannot settle this. I doubt it says much about what the network is really doing in any case, and it says nothing about the non-abelian groups, where the pairing argument is unchanged yet the transformer’s thresholds grow nearly like $n^2$.</p>
+<aside class="remark">
+<p><span class="remark-label">Remark.</span> Still, there is one reason to take pairing seriously as a picture of networks: a single entry says nothing about any other, so anything a network learns about the structure must come from combinations of entries, and the simplest of these are pairs sharing a symbol. But this is an intuition rather than an argument.</p>
+</aside>
+
+<h3 id="limitations">Caveats</h3>
+<p>The experiment is fairly small: 3 pairs of groups of orders 60-168, 1 architecture, 1 optimizer setting, 5 seeds per fraction, hence wide intervals.</p>
+<p>Every group was run at the same width (128, MLP width 512). At the critical fraction for $\mathbf Z/p\mathbf Z$ Steinberg finds only a minority of seeds grok at widths 16-64, but all of them at 128 and 256. A solution built from representations of dimension up to 8 may well need more width than one built from rotations of the plane, so at least part of the gap within each pair could be capacity.</p>
+<p>The exponents in <a href="#fig5">Figure 5</a> are from 3 orders spanning a factor of 2.8, and the cyclic orders are not prime, unlike Steinberg’s. Thresholds also depend on the training budget; doubling it lowered them 4-9% without changing any comparison (<a href="#fig6">Figure 6</a>), but I did not try beyond 60,000 steps.</p>
+<p>The estimate $n^{3/2}/\sqrt2$ treats correlated edges as independent and is not a theorem, and the repeated-pass threshold is purely empirical. Finally, the rule-based algorithm is meant as a benchmark, not as a model of what networks compute.</p>
+
+<h3 id="related">Related work</h3>
+<p>Grokking on modular arithmetic is due to <a href="https://arxiv.org/abs/2201.02177" target="_blank">Power et al. (2022)</a>, and <a href="https://arxiv.org/abs/2301.05217" target="_blank">Nanda et al. (2023)</a> worked out the 1-layer transformer’s algorithm described above. For other groups, <a href="https://arxiv.org/abs/2302.03025" target="_blank">Chughtai et al. (2023)</a> found networks composing representations, while <a href="https://arxiv.org/abs/2312.06581" target="_blank">Stander et al. (2024)</a> argued that for permutation groups cosets describe the circuits better.</p>
+<p>On sample complexity: <a href="https://arxiv.org/abs/2407.12332" target="_blank">Mohamadi et al. (2024)</a> show no permutation-equivariant model can get small error on modular addition without seeing a constant fraction of the table, whereas 2-layer quadratic networks fitting the training data with bounded $\ell_\infty$ norm generalize from substantially fewer entries. <a href="https://arxiv.org/abs/2511.23443" target="_blank">Huang and Li (2025)</a> prove sample complexity of order $p$, up to log factors, for empirical risk minimization over constant-width networks with sine activations. <a href="https://arxiv.org/abs/2610.35036" target="_blank">Gu et al. (2026)</a> show that for finite abelian groups every minimum-norm solution in their model of the task generalizes from partial observations as the order grows.</p>
+<p>For random sparse equations, <a href="https://arxiv.org/abs/1505.04383" target="_blank">Allen, O’Donnell and Witmer (2015)</a> refute random constraint systems with $k$ variables per constraint from about $n^{k/2}$ constraints; <a href="https://arxiv.org/abs/1501.06521" target="_blank">Barak and Moitra (2016)</a> complete third-order tensors from about $n^{3/2}$ entries, with evidence that efficient methods cannot do better; and <a href="https://arxiv.org/abs/1701.04521" target="_blank">Kothari et al. (2017)</a> prove sum-of-squares lower bounds at the same scale. The $p^{3/2}$ measurement used throughout is <a href="https://jasteinberg.github.io/blog/2026/grokking-phase-diagram/" target="_blank">Steinberg’s (2026)</a>. What is new here is the rule-based algorithm with its threshold, and the comparison at equal order.</p>
+
+<h3 id="code">Code</h3>
+<p>Code: <a href="https://github.com/ayan7744/learning-group-laws" target="_blank">github.com/ayan7744/learning-group-laws</a>. <code>python fig1.py</code> gives <a href="#fig1">Figure 1</a>, <code>python thresholds.py</code> the rule-based numbers in Figures <a href="#fig2">2</a> and <a href="#fig5">5</a>, and <code>python analyze.py results.jsonl</code> the transformer thresholds in Figures <a href="#fig4">4</a>-<a href="#fig6">6</a> (run once on the 30,000-step runs and once on the 60,000-step ones). Every line of <code>results.jsonl</code> also contains its run’s training curve, which is what <a href="#fig3">Figure 3</a> plots. The rule-based numbers took under a minute on 32 CPU cores of MIT’s Engaging cluster, the transformer runs around 21 GPU-hours on NVIDIA L40S GPUs.</p>
+
+<h3 id="references">References</h3>
+<ol class="refs">
+  <li>A. Power, Y. Burda, H. Edwards, I. Babuschkin, V. Misra. Grokking: generalization beyond overfitting on small algorithmic datasets (2022). <a href="https://arxiv.org/abs/2201.02177" target="_blank">arXiv:2201.02177</a></li>
+  <li>N. Nanda, L. Chan, T. Lieberum, J. Smith, J. Steinhardt. Progress measures for grokking via mechanistic interpretability. ICLR (2023). <a href="https://arxiv.org/abs/2301.05217" target="_blank">arXiv:2301.05217</a></li>
+  <li>B. Chughtai, L. Chan, N. Nanda. A toy model of universality: reverse engineering how networks learn group operations. ICML (2023). <a href="https://arxiv.org/abs/2302.03025" target="_blank">arXiv:2302.03025</a></li>
+  <li>D. Stander, Q. Yu, H. Fan, S. Biderman. Grokking group multiplication with cosets. ICML (2024). <a href="https://arxiv.org/abs/2312.06581" target="_blank">arXiv:2312.06581</a></li>
+  <li>M. A. Mohamadi, Z. Li, L. Wu, D. J. Sutherland. Why do you grok? A theoretical analysis of grokking modular addition. ICML (2024). <a href="https://arxiv.org/abs/2407.12332" target="_blank">arXiv:2407.12332</a></li>
+  <li>T. Huang, Z. Li. Provable benefits of sinusoidal activation for modular addition (2025). <a href="https://arxiv.org/abs/2511.23443" target="_blank">arXiv:2511.23443</a></li>
+  <li>J. Steinberg. The grokking phase diagram from a single layer transformer learning modular addition. Blog post, June 13th, 2026. <a href="https://jasteinberg.github.io/blog/2026/grokking-phase-diagram/" target="_blank">jasteinberg.github.io</a></li>
+  <li>Z. Gu, L. Zhao, T. Ma, H. Zhang, W. Su, Y. Cao, Y. Hu. Mapping the solution-set structure of grokking on Latin squares (2026). <a href="https://arxiv.org/abs/2610.35036" target="_blank">arXiv:2610.35036</a></li>
+  <li>S. R. Allen, R. O’Donnell, D. Witmer. How to refute a random CSP. FOCS (2015). <a href="https://arxiv.org/abs/1505.04383" target="_blank">arXiv:1505.04383</a></li>
+  <li>B. Barak, A. Moitra. Noisy tensor completion via the sum-of-squares hierarchy. COLT (2016). <a href="https://arxiv.org/abs/1501.06521" target="_blank">arXiv:1501.06521</a></li>
+  <li>P. K. Kothari, R. Mori, R. O’Donnell, D. Witmer. Sum of squares lower bounds for refuting any CSP. STOC (2017). <a href="https://arxiv.org/abs/1701.04521" target="_blank">arXiv:1701.04521</a></li>
+</ol>
+
+<p class="disclosure">Claude was used to draft a first version of this essay and to help write the code for the experiments.</p>
+
+    </main>
+    <nav class="toc" aria-labelledby="toc-label">
+      <p class="toc-label" id="toc-label">Contents</p>
+      <ol>
+        <li><a href="#question">Question</a></li>
+        <li><a href="#rule-based">Rule-based algorithm</a></li>
+        <li><a href="#lower-bound">Repeated passes and a lower bound</a></li>
+        <li><a href="#networks">Transformer</a></li>
+        <li><a href="#discussion">Discussion</a></li>
+        <li><a href="#limitations">Caveats</a></li>
+        <li><a href="#related">Related work</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#references">References</a></li>
+      </ol>
+    </nav>
+    </div>
+  </div>
+  <script>
+(() => {
+  'use strict';
+
+  // Figure 1: fig1.py
+  const FIG1 = {
+    grid: [0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00],
+    series: [
+      { name: '𝐙/60𝐙', tex: '\\mathbf Z/60\\mathbf Z', comm: true, acc: [0.06, 0.07, 0.10, 0.17, 0.23, 0.33, 0.50, 0.68, 0.85, 0.95, 0.99, 1.00, 1.00] },
+      { name: 'A_{5}', tex: 'A_5', comm: false, acc: [0.05, 0.07, 0.12, 0.15, 0.23, 0.36, 0.49, 0.66, 0.86, 0.96, 0.99, 1.00, 1.00] },
+      { name: '𝐙/120𝐙', tex: '\\mathbf Z/120\\mathbf Z', comm: true, acc: [0.04, 0.05, 0.07, 0.12, 0.18, 0.30, 0.49, 0.72, 0.92, 0.98, 1.00, 1.00, 1.00] },
+      { name: 'S_{5}', tex: 'S_5', comm: false, acc: [0.03, 0.05, 0.07, 0.12, 0.18, 0.28, 0.47, 0.74, 0.91, 0.98, 1.00, 1.00, 1.00] },
+      { name: '𝐙/168𝐙', tex: '\\mathbf Z/168\\mathbf Z', comm: true, acc: [0.03, 0.05, 0.07, 0.10, 0.17, 0.28, 0.49, 0.77, 0.95, 0.99, 1.00, 1.00, 1.00] },
+      { name: 'PSL_{2}(𝐅_{7})', tex: '\\mathrm{PSL}_2(\\mathbf F_7)', comm: false, acc: [0.03, 0.04, 0.07, 0.09, 0.17, 0.27, 0.50, 0.77, 0.95, 0.99, 1.00, 1.00, 1.00] },
+    ],
+  };
+
+  // Figure 2: thresholds.py; transformer from analyze.py
+  const FIG2 = {
+    total: 12769,
+    // log2(113!)/log2(113): the counting lower bound from the text
+    lowerBound: 90,
+    rows: [
+      { label: 'transformer', note: 'this post', cells: 3445, kind: 'measured' },
+      { label: 'transformer', note: 'Steinberg', cells: 3192, kind: 'cited' },
+      { label: 'rule-based, one pass', cells: 843, kind: 'measured' },
+      { label: 'rule-based, repeated passes', cells: 201, kind: 'measured' },
+      { label: 'Gaussian elimination', note: 'uses ab = ba', short: true, cells: 106, kind: 'measured' },
+    ],
+  };
+
+  // Figure 5: thresholds.py (m*/n^2); transformer from analyze.py
+  const FIG5 = [
+    { name: '𝐙/60𝐙', tex: '\\mathbf Z/60\\mathbf Z', n: 60, comm: true, one: 0.0911, rep: 0.0231, net: { f50: 0.3433, lo: 0.2804, hi: 0.3499 } },
+    { name: 'A_{5}', tex: 'A_5', n: 60, comm: false, one: 0.0903, rep: 0.0242, net: { f50: 0.5897, lo: 0.5131, hi: 0.6928 } },
+    { name: '𝐙/120𝐙', tex: '\\mathbf Z/120\\mathbf Z', n: 120, comm: true, one: 0.0638, rep: 0.0155, net: { f50: 0.2749, lo: 0.2566, hi: 0.2898 } },
+    { name: 'S_{5}', tex: 'S_5', n: 120, comm: false, one: 0.0641, rep: 0.0156, net: { f50: 0.5396, lo: 0.4731, hi: 0.6295 } },
+    { name: '𝐙/168𝐙', tex: '\\mathbf Z/168\\mathbf Z', n: 168, comm: true, one: 0.0541, rep: 0.0125, net: { f50: 0.2449, lo: 0.2165, hi: 0.2566 } },
+    { name: 'PSL_{2}(𝐅_{7})', tex: '\\mathrm{PSL}_2(\\mathbf F_7)', n: 168, comm: false, one: 0.0541, rep: 0.0134, net: { f50: 0.5396, lo: 0.5131, hi: 0.5697 } },
+    { name: '𝐙/113𝐙', tex: '\\mathbf Z/113\\mathbf Z', n: 113, comm: true, one: 0.0660, rep: 0.0157, net: { f50: 0.2698, lo: 0.2566, hi: 0.2832 }, cited: 0.25 },
+  ];
+
+  // Figure 3: accuracies in thousandths, every 200 steps
+  const FIG3 = {
+    every: 200, budget: 30000,
+    panels: [
+      { frac: 0.4, groups: [
+        { name: '𝐙/60𝐙', comm: true, runs: [
+          { hit: 11400, test: [29,36,49,58,68,71,74,64,82,83,84,92,100,103,105,104,112,118,124,131,140,145,145,154,157,164,169,176,182,176,200,201,210,213,230,240,256,283,306,321,344,373,398,418,454,486,523,567,608,662,693,762,833,879,912,941,960], train: [1000,1000,1000,1000,1000,1000,1000,934,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,994,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+          { hit: 9000, test: [18,19,24,30,29,30,31,32,31,37,45,51,53,60,62,61,63,68,71,77,84,87,96,111,122,137,153,162,169,183,210,232,260,293,333,302,392,448,513,609,734,836,872,930,956], train: [1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,995,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+          { hit: 10200, test: [12,18,20,27,31,32,34,43,38,42,41,44,49,50,55,58,62,66,68,74,77,83,80,88,91,96,101,106,117,116,126,130,138,143,146,149,171,183,196,221,244,270,277,336,406,503,625,777,882,937,962], train: [1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,998,1000,1000,1000,1000,1000,1000,1000,1000] },
+          { hit: 15800, test: [7,11,11,15,17,17,17,18,19,21,24,25,26,22,24,24,27,28,27,29,29,41,31,34,38,41,44,47,50,51,54,54,57,60,67,67,73,78,79,86,91,98,103,110,119,130,138,143,151,155,162,176,183,191,203,214,212,244,264,286,310,335,365,345,420,473,516,561,606,655,688,711,740,772,825,876,913,948,968], train: [1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,996,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+          { hit: 8200, test: [71,84,95,99,103,110,116,109,123,127,136,141,146,150,149,155,163,168,171,182,187,204,210,220,229,248,258,262,275,296,312,334,358,391,426,465,522,631,782,922,984], train: [1000,1000,1000,1000,1000,1000,1000,974,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+        ] },
+        { name: 'A_{5}', comm: false, runs: [
+          { hit: null, test: [2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,3,5,5,5,5,5,4,4,3,3,3,3,3,3,3,4,4,4,3,3,3,2,3,2,2,2,2,2,2,3,4,4,4,4,4,2,3,4,4,4,4,5,3,4,4,3,3,3,3,3,3,4,3,3,3,3,2,3,3,3,3,3,3,2,2,3,3,3,3,3,2,3,2,2,3,4,3,2,3,3,3,3,3,4,2,2,3,3,4,3,4,3,3,3,3,3,3,3,3,3,3,2,2,4,4,4,3,4,3,3,3,3,4,3,3,3,3,3,2,3,4,4,4,3,3,3,4,3,3,3,4,3,3,2,2], train: [1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,996,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+          { hit: null, test: [2,3,3,3,4,4,3,3,3,3,3,3,3,3,3,2,2,2,3,2,3,4,4,4,3,3,4,4,5,4,3,3,3,3,3,3,4,4,3,3,3,3,4,2,2,2,3,3,3,4,3,3,3,3,2,3,3,3,3,3,3,4,3,4,2,3,3,2,2,2,3,3,1,2,2,2,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,4,2,3,2,2,2,2,2,2,2,2,2,2,2,4,1,2,2,3,2,1,3,2,1,1,2,2,1,2,1,1,2,2,2,2,3,1,1,1,2,2,2,2,1,1,1,1,2,2,2,2,2,2,2,2,6,2,2], train: [1000,1000,1000,1000,1000,1000,1000,997,1000,1000,1000,1000,1000,1000,943,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,996,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,983,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+          { hit: null, test: [3,3,3,2,2,3,2,4,2,4,4,3,4,2,2,2,3,3,2,2,2,2,1,2,1,2,2,2,2,2,2,3,3,2,2,3,2,2,2,1,1,2,2,3,1,2,2,2,2,2,3,2,2,2,1,2,1,1,1,2,2,2,2,2,3,1,1,1,1,1,1,1,3,1,1,1,2,2,2,2,1,1,1,2,2,3,2,2,3,2,3,4,4,3,4,3,3,3,3,3,3,4,4,4,4,4,4,3,4,4,4,4,4,5,4,4,4,4,4,4,4,3,4,4,4,5,4,3,3,1,2,2,2,2,2,2,2,3,3,3,4,3,2,3,3,3,3,3,3,6], train: [1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,992,1000,1000,1000,1000,1000,1000,996] },
+          { hit: null, test: [2,3,3,3,3,3,4,2,1,2,2,2,2,2,1,2,2,2,2,1,2,1,1,2,2,1,1,2,2,2,1,1,3,3,3,3,2,3,3,2,3,2,2,1,2,3,5,4,3,3,3,3,3,3,3,3,3,2,4,4,4,4,4,5,4,4,4,4,5,5,5,5,6,5,5,5,5,5,4,4,5,4,4,4,5,4,3,4,4,4,4,4,5,4,4,5,5,5,5,4,4,4,4,4,4,3,5,4,4,4,5,5,3,4,4,4,4,4,5,4,4,4,5,4,4,4,3,3,3,3,4,4,4,3,3,4,3,3,3,3,4,3,3,3,3,3,3,5,4,3], train: [1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,969,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,997,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+          { hit: null, test: [6,4,4,5,6,5,6,4,5,6,5,3,4,4,4,3,3,4,4,4,5,5,4,4,4,3,4,4,3,4,3,3,3,4,4,4,4,3,3,3,3,4,4,3,3,3,3,4,4,4,6,5,5,6,4,6,6,5,5,5,5,4,5,4,4,4,4,5,5,4,4,5,5,6,5,5,5,6,5,5,5,4,4,3,4,6,6,6,5,5,4,5,4,4,4,4,4,4,4,4,4,5,6,6,4,6,5,5,5,5,4,6,6,6,5,5,5,5,5,6,6,5,6,6,6,6,6,5,5,5,5,7,6,5,6,6,6,6,5,5,3,5,6,6,7,6,5,6,6,5], train: [995,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,989,1000,1000,1000,1000,1000,1000,978,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+        ] },
+      ] },
+      { frac: 0.6, groups: [
+        { name: '𝐙/60𝐙', comm: true, runs: [
+          { hit: 800, test: [576,647,840,990], train: [1000,1000,1000,1000] },
+          { hit: 1200, test: [606,626,669,752,878,967], train: [1000,1000,1000,1000,1000,1000] },
+          { hit: 400, test: [917,985], train: [1000,1000] },
+          { hit: 1000, test: [611,646,707,819,951], train: [1000,1000,1000,1000,1000] },
+          { hit: 800, test: [620,738,884,960], train: [994,1000,1000,1000] },
+        ] },
+        { name: 'A_{5}', comm: false, runs: [
+          { hit: null, test: [4,5,4,4,3,3,2,2,3,4,3,3,1,1,1,1,2,1,1,1,3,2,3,1,1,1,1,1,2,3,2,4,3,3,4,4,4,4,4,4,4,4,4,5,4,4,5,5,6,6,4,5,5,6,5,6,6,6,8,5,4,4,5,4,4,8,4,5,7,6,6,6,6,6,6,8,7,6,7,6,6,6,6,7,8,8,9,6,7,7,8,8,7,8,6,7,7,7,8,7,8,10,7,6,6,8,8,8,16,10,11,10,12,12,14,16,12,12,15,17,17,18,17,19,15,15,16,17,19,23,19,21,25,24,22,22,24,25,24,24,24,25,26,28,24,28,32,31,33,33], train: [998,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,983,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,989,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+          { hit: 25000, test: [4,4,6,6,8,8,8,9,6,9,9,8,8,9,10,10,9,6,9,8,11,10,11,10,11,12,12,12,15,15,13,12,12,13,12,15,15,16,14,16,17,17,17,20,12,19,22,23,23,26,26,25,26,24,26,28,29,28,31,30,34,35,38,38,39,42,42,44,47,49,49,50,53,51,50,52,54,60,65,69,67,65,71,76,78,86,90,85,98,100,106,110,119,123,129,127,143,154,156,165,175,161,183,201,215,231,249,274,288,279,308,335,364,385,412,446,465,509,568,619,698,789,732,907,976], train: [1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,994,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,941,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,1000,1000] },
+          { hit: 16400, test: [4,5,4,4,5,5,5,5,6,4,3,4,4,4,4,6,6,5,6,6,7,7,10,6,7,7,8,8,8,8,6,8,6,8,10,10,10,10,12,12,11,10,11,14,12,17,16,17,20,22,23,23,23,26,28,31,32,34,35,37,46,51,55,59,67,79,75,92,105,128,162,198,210,234,310,407,526,660,803,903,936,973], train: [1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+          { hit: 19800, test: [4,4,8,8,8,8,7,8,5,7,6,7,8,8,7,9,8,9,8,9,8,8,8,8,10,9,10,10,10,10,12,6,12,11,11,12,12,11,12,10,11,12,12,14,15,15,15,16,15,17,17,17,17,15,18,20,22,23,26,26,31,22,28,30,33,36,39,40,38,43,51,54,58,67,72,72,81,87,92,100,112,120,124,151,171,199,233,285,330,351,436,517,617,706,801,873,894,939,969], train: [991,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000] },
+          { hit: null, test: [7,5,6,4,4,4,4,4,3,4,4,4,5,4,5,4,3,3,3,3,3,3,3,4,3,3,4,4,4,4,4,3,3,3,4,3,3,3,4,3,3,3,3,5,4,6,3,3,4,5,5,5,7,6,6,7,8,8,8,8,7,8,8,8,8,8,9,10,8,8,8,8,10,10,10,10,14,13,12,12,12,12,13,12,13,15,16,18,17,24,17,19,20,23,22,24,19,21,24,26,26,28,31,31,27,30,30,29,33,34,41,34,38,38,38,39,41,40,42,44,49,56,56,59,60,58,62,67,69,71,77,81,89,89,91,98,101,108,119,126,126,138,155,162,181,189,183,199,214,234], train: [990,999,1000,1000,1000,1000,1000,1000,998,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,991,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,970,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,1000,1000,1000] },
+        ] },
+      ] },
+    ],
+  };
+
+  // Figure 4: successful runs out of 5
+  const FIG4 = [
+    { n: 60, groups: [
+      { name: '𝐙/60𝐙', comm: true, pts: [[0.1, 0], [0.2, 0], [0.3, 1], [0.32, 1], [0.34, 2], [0.36, 5], [0.38, 4], [0.4, 5], [0.6, 5], [0.8, 5]] },
+      { name: 'A_{5}', comm: false, pts: [[0.1, 0], [0.2, 0], [0.3, 0], [0.4, 0], [0.44, 0], [0.48, 0], [0.52, 1], [0.56, 1], [0.6, 3], [0.8, 4]] } ] },
+    { n: 120, groups: [
+      { name: '𝐙/120𝐙', comm: true, pts: [[0.1, 0], [0.2, 0], [0.22, 0], [0.24, 0], [0.26, 1], [0.28, 3], [0.3, 4], [0.4, 5], [0.6, 5], [0.8, 5]] },
+      { name: 'S_{5}', comm: false, pts: [[0.1, 0], [0.2, 0], [0.3, 0], [0.4, 0], [0.44, 0], [0.48, 1], [0.52, 2], [0.56, 3], [0.6, 3], [0.8, 5]] } ] },
+    { n: 168, groups: [
+      { name: '𝐙/168𝐙', comm: true, pts: [[0.1, 0], [0.2, 0], [0.22, 1], [0.24, 2], [0.26, 4], [0.28, 5], [0.3, 5], [0.4, 5], [0.6, 5], [0.8, 5]] },
+      { name: 'PSL_{2}(𝐅_{7})', comm: false, pts: [[0.1, 0], [0.2, 0], [0.3, 0], [0.4, 0], [0.44, 0], [0.48, 0], [0.52, 1], [0.56, 4], [0.6, 3], [0.8, 4]] } ] },
+  ];
+
+  // Figure 6: 60k-step thresholds; late = [runs done after step 30k, successful runs]
+  const FIG6 = [
+    { name: '𝐙/60𝐙', b60: { f50: 0.3249, lo: 0.3098, hi: 0.3433 }, late: [5, 23] },
+    { name: 'A_{5}', b60: { f50: 0.5665, lo: 0.4731, hi: 0.5797 }, late: [4, 9] },
+    { name: '𝐙/120𝐙', b60: { f50: 0.2498, lo: 0.2165, hi: 0.2566 }, late: [8, 16] },
+    { name: 'S_{5}', b60: { f50: 0.4996, lo: 0.4331, hi: 0.5665 }, late: [4, 13] },
+    { name: '𝐙/168𝐙', b60: { f50: 0.2248, lo: 0.2098, hi: 0.2365 }, late: [6, 23] },
+    { name: 'PSL_{2}(𝐅_{7})', b60: { f50: 0.5097, lo: 0.4246, hi: 0.5396 }, late: [6, 14] },
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function svgEl(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function richText(parent, str, attrs) {
+    const t = svgEl('text', attrs, parent);
+    const re = /([_^])\{([^}]*)\}|\*([^*]+)\*/g;
+    let last = 0, cur = 0, m;
+    const piece = (s, target, small, italic) => {
+      if (!s) return;
+      const a = {};
+      if (target !== cur) a.dy = target - cur;
+      if (small) a['font-size'] = '0.75em';
+      if (italic) a['font-style'] = 'italic';
+      svgEl('tspan', a, t).textContent = s;
+      cur = target;
+    };
+    while ((m = re.exec(str))) {
+      piece(str.slice(last, m.index), 0, false, false);
+      if (m[3]) piece(m[3], 0, false, true);
+      else piece(m[2], m[1] === '_' ? 4 : -6, true, false);
+      last = re.lastIndex;
+    }
+    piece(str.slice(last), 0, false, false);
+    if (cur) svgEl('tspan', { dy: -cur }, t).textContent = '\u200b';
+    return t;
+  }
+
+  const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
+  const plain = s => s.replace(/_\{([^}]*)\}/g, (_, d) => d.replace(/\d/g, c => SUB[c]));
+
+  function marker(parent, comm, x, y, r, cls) {
+    return comm
+      ? svgEl('circle', { cx: x, cy: y, r: r, class: cls }, parent)
+      : svgEl('rect', { x: x - 0.9 * r, y: y - 0.9 * r, width: 1.8 * r, height: 1.8 * r, class: cls }, parent);
+  }
+
+  function freshSvg(host, W, H) {
+    const old = host.querySelector('svg');
+    if (old) old.remove();
+    const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+    host.insertBefore(svg, host.firstChild);
+    return svg;
+  }
+
+  const pct = (x, digits) => (100 * x).toFixed(digits) + '%';
+  const int = x => x.toLocaleString('en-US');
+
+  function tipFor(host) {
+    let tip = host.querySelector('.tip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'tip';
+      tip.hidden = true;
+      host.appendChild(tip);
+    }
+    return tip;
+  }
+  function showTip(host, tip, x, y) {
+    tip.hidden = false;
+    const W = host.clientWidth, w = tip.offsetWidth, h = tip.offsetHeight;
+    let left = x + 16;
+    if (left + w > W) left = x - 16 - w;
+    if (left < 0) left = Math.max(0, W - w);
+    tip.style.left = left + 'px';
+    tip.style.top = Math.max(-10, y - h / 2) + 'px';
+  }
+  function tipRow(tip, value, label, key) {
+    const row = document.createElement('div');
+    row.className = 'tip-row';
+    if (key) row.appendChild(key);
+    const b = document.createElement('b');
+    b.textContent = value;
+    const s = document.createElement('span');
+    s.textContent = label;
+    row.append(b, s);
+    tip.appendChild(row);
+  }
+  function tipHead(tip, text, sup) {
+    const d = document.createElement('div');
+    d.className = 'tip-head';
+    d.textContent = text;
+    if (sup) {
+      const s = document.createElement('sup');
+      s.textContent = sup;
+      d.appendChild(s);
+    }
+    tip.appendChild(d);
+  }
+  function seriesKey(comm) {
+    const s = svgEl('svg', { width: 22, height: 10, 'aria-hidden': 'true' });
+    svgEl('line', { x1: 0, y1: 5, x2: 22, y2: 5, class: 's-line ' + (comm ? 's-comm' : 's-noncomm') }, s);
+    marker(s, comm, 11, 5, 3.5, (comm ? 'f-comm' : 'f-noncomm') + ' ring');
+    return s;
+  }
+
+  function drawFig1(host) {
+    const W = host.clientWidth;
+    if (!W) return;
+    const H = Math.round(Math.max(260, Math.min(360, 0.56 * W)));
+    const M = { l: 46, r: 12, t: 26, b: 46 };
+    const lo = 0.38, hi = 1.02;
+    const X = v => M.l + (v - lo) / (hi - lo) * (W - M.l - M.r);
+    const Y = v => H - M.b - v * (H - M.t - M.b);
+    const svg = freshSvg(host, W, H);
+
+    [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+      svgEl('line', { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v), class: v === 0 ? 'axisline' : 'gridline' }, svg);
+      svgEl('text', { x: M.l - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'ax-tick' }, svg).textContent = pct(v, 0);
+    });
+    svgEl('line', { x1: M.l, x2: M.l, y1: Y(1), y2: Y(0), class: 'axisline' }, svg);
+    const step = W < 440 ? 0.2 : 0.1;
+    for (let v = 0.4; v < 1.0001; v += step) {
+      svgEl('text', { x: X(v), y: H - M.b + 20, 'text-anchor': 'middle', class: 'ax-tick' }, svg).textContent = v.toFixed(1);
+    }
+    svgEl('text', { x: M.l - 38, y: M.t - 12, class: 'ax-title' }, svg).textContent = 'unknown entries answered';
+    richText(svg, '*m*/*n*^{3/2}', { x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle', class: 'ax-title' });
+
+    const xr = X(Math.SQRT1_2);
+    svgEl('line', { x1: xr, x2: xr, y1: M.t, y2: H - M.b, class: 'refline' }, svg);
+
+    FIG1.series.forEach(s => {
+      const d = s.acc.map((a, i) => (i ? 'L' : 'M') + X(FIG1.grid[i]).toFixed(1) + ',' + Y(a).toFixed(1)).join('');
+      svgEl('path', { d: d, class: 's-line ' + (s.comm ? 's-comm' : 's-noncomm') }, svg);
+    });
+    FIG1.series.forEach(s => s.acc.forEach((a, i) =>
+      marker(svg, s.comm, X(FIG1.grid[i]), Y(a), 4, (s.comm ? 'f-comm' : 'f-noncomm') + ' ring')));
+
+    const cross = svgEl('line', { y1: M.t, y2: H - M.b, class: 'crosshair', visibility: 'hidden' }, svg);
+    const hit = svgEl('rect', { x: M.l, y: M.t - 10, width: W - M.l - M.r, height: H - M.t - M.b + 10, class: 'hit' }, svg);
+    const tip = tipFor(host);
+    const show = i => {
+      host.dataset.idx = i;
+      const gx = X(FIG1.grid[i]);
+      cross.setAttribute('x1', gx);
+      cross.setAttribute('x2', gx);
+      cross.setAttribute('visibility', 'visible');
+      tip.replaceChildren();
+      tipHead(tip, `m = ${FIG1.grid[i].toFixed(2)} n`, '3/2');
+      FIG1.series.slice().sort((a, b) => b.acc[i] - a.acc[i])
+        .forEach(s => tipRow(tip, pct(s.acc[i], 0), plain(s.name), seriesKey(s.comm)));
+      showTip(host, tip, gx, Y(0.5));
+    };
+    const hide = () => { cross.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+    hit.addEventListener('pointermove', e => {
+      const px = e.clientX - svg.getBoundingClientRect().left;
+      let best = 0;
+      FIG1.grid.forEach((g, i) => { if (Math.abs(X(g) - px) < Math.abs(X(FIG1.grid[best]) - px)) best = i; });
+      show(best);
+    });
+    hit.addEventListener('pointerleave', hide);
+    host.onfocus = () => show(Number(host.dataset.idx || 6));
+    host.onblur = hide;
+    host.onkeydown = e => {
+      const i = Number(host.dataset.idx || 6);
+      if (e.key === 'ArrowRight' && i < FIG1.grid.length - 1) { show(i + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft' && i > 0) { show(i - 1); e.preventDefault(); }
+      if (e.key === 'Escape') hide();
+    };
+  }
+
+  function logAxis(svg, X, ticks, fmt, y0, y1, title, W, M) {
+    ticks.forEach(v => {
+      svgEl('line', { x1: X(v), x2: X(v), y1: y0, y2: y1, class: 'gridline' }, svg);
+      svgEl('text', { x: X(v), y: y1 + 20, 'text-anchor': 'middle', class: 'ax-tick' }, svg).textContent = fmt(v);
+    });
+    svgEl('line', { x1: M.l, x2: W - M.r, y1: y1, y2: y1, class: 'axisline' }, svg);
+    richText(svg, title, { x: (M.l + W - M.r) / 2, y: y1 + 40, 'text-anchor': 'middle', class: 'ax-title' });
+  }
+  function rowHit(svg, host, y, h, W, onShow) {
+    const tip = tipFor(host);
+    const r = svgEl('rect', { x: 0, y: y - h / 2, width: W, height: h, class: 'hit' }, svg);
+    r.addEventListener('pointerenter', () => { tip.replaceChildren(); onShow(tip); });
+    r.addEventListener('pointermove', e => showTip(host, tip, e.clientX - svg.getBoundingClientRect().left, y));
+    r.addEventListener('pointerleave', () => { tip.hidden = true; });
+  }
+
+  function drawFig2(host) {
+    const W = host.clientWidth;
+    if (!W) return;
+    const rows = FIG2.rows;
+    const narrow = W < 480;
+    const M = narrow ? { l: 8, r: 40, t: 26, b: 48 } : { l: 212, r: 64, t: 26, b: 48 };
+    const rowH = narrow ? 50 : 34;
+    const H = M.t + rows.length * rowH + M.b;
+    const lo = Math.log10(60), hi = Math.log10(20000);
+    const X = v => M.l + (Math.log10(v) - lo) / (hi - lo) * (W - M.l - M.r);
+    const svg = freshSvg(host, W, H);
+    const yEnd = M.t + rows.length * rowH;
+
+    logAxis(svg, X, W < 480 ? [100, 1000, 10000] : [100, 300, 1000, 3000, 10000], int, M.t, yEnd,
+      'entries of the table, log scale', W, M);
+    const xw = X(FIG2.total);
+    svgEl('line', { x1: xw, x2: xw, y1: M.t - 4, y2: yEnd, class: 'refline' }, svg);
+    svgEl('text', { x: xw, y: M.t - 10, 'text-anchor': 'middle', class: 'ann' }, svg).textContent = 'whole table';
+    const xb = X(FIG2.lowerBound);
+    svgEl('line', { x1: xb, x2: xb, y1: M.t - 4, y2: yEnd, class: 'refline' }, svg);
+    svgEl('text', { x: narrow ? xb - 4 : xb, y: M.t - 10, 'text-anchor': narrow ? 'start' : 'middle', class: 'ann' }, svg).textContent = 'lower bound';
+
+    rows.forEach((r, i) => {
+      const yc = M.t + rowH * (i + 0.5);
+      const y = narrow ? yc + 9 : yc;
+      const label = richText(svg, r.label, { x: 0, y: narrow ? yc - 8 : yc + 5, class: 'row-label' + (narrow ? ' halo' : '') });
+      if (r.note && !r.short) svgEl('tspan', { class: 'row-sub' }, label).textContent = ' (' + r.note + ')';
+      const x = X(r.cells);
+      if (r.kind === 'cited') svgEl('circle', { cx: x, cy: y, r: 4.5, class: 'hollow s-comm' }, svg);
+      else svgEl('circle', { cx: x, cy: y, r: 5.5, class: 'f-comm ring' }, svg);
+      svgEl('text', { x: x + 11, y: y + 4.5, class: 'ax-tick' }, svg).textContent = int(r.cells);
+      rowHit(svg, host, yc, rowH, W, tip => {
+        tipHead(tip, r.label + (r.note ? ' (' + r.note + ')' : ''));
+        tipRow(tip, int(r.cells), 'entries, ' + pct(r.cells / FIG2.total, 1) + ' of the table');
+      });
+    });
+  }
+
+  const u32 = (f, n) => f * Math.sqrt(n);
+  function drawFig5(host) {
+    const W = host.clientWidth;
+    if (!W) return;
+    const M = { l: W < 480 ? 104 : 132, r: 14, t: 26, b: 48 };
+    const rowH = 32, gap = 14;
+    const rowY = i => M.t + rowH * (i + 0.5) + (FIG5[i].n === 113 ? gap : 0);
+    const yEnd = M.t + FIG5.length * rowH + gap;
+    const H = yEnd + M.b;
+    const lo = Math.log10(0.1), hi = Math.log10(10);
+    const X = v => M.l + (Math.log10(v) - lo) / (hi - lo) * (W - M.l - M.r);
+    const svg = freshSvg(host, W, H);
+
+    logAxis(svg, X, W < 480 ? [0.1, 1, 10] : [0.1, 0.3, 1, 3, 10], String, M.t, yEnd,
+      'entries needed / *n*^{3/2}, log scale', W, M);
+    const xs = X(2.7);
+    svgEl('line', { x1: xs, x2: xs, y1: M.t - 4, y2: yEnd, class: 'refline' }, svg);
+    svgEl('text', { x: xs, y: M.t - 10, 'text-anchor': 'middle', class: 'ann' }, svg).textContent = 'Steinberg’s 2.7';
+
+    FIG5.forEach((r, i) => {
+      const y = rowY(i);
+      const s = f => u32(f, r.n);
+      const label = richText(svg, r.name, { x: 0, y: y + 5, class: 'row-label' });
+      svgEl('tspan', { class: 'row-sub', dx: 6 }, label).textContent = 'n = ' + r.n;
+      svgEl('line', { x1: X(s(r.rep)), x2: X(s(r.rep)), y1: y - 8, y2: y + 8, class: 'tick-rep' }, svg);
+      svgEl('line', { x1: X(s(r.one)), x2: X(s(r.one)), y1: y - 8, y2: y + 8, class: 'tick-one' }, svg);
+      if (r.cited) svgEl('circle', { cx: X(s(r.cited)), cy: y, r: 4.5, class: 'hollow s-comm' }, svg);
+      const c = r.comm ? 's-comm' : 's-noncomm';
+      svgEl('line', { x1: X(s(r.net.lo)), x2: X(s(r.net.hi)), y1: y, y2: y, class: 'whisker ' + c }, svg);
+      [r.net.lo, r.net.hi].forEach(v => svgEl('line', { x1: X(s(v)), x2: X(s(v)), y1: y - 4, y2: y + 4, class: 'whisker ' + c }, svg));
+      marker(svg, r.comm, X(s(r.net.f50)), y, 5.5, (r.comm ? 'f-comm' : 'f-noncomm') + ' ring');
+      rowHit(svg, host, y, rowH, W, tip => {
+        const v = f => s(f).toFixed(2);
+        tipHead(tip, plain(r.name) + ', entries / n', '3/2');
+        tipRow(tip, v(r.one), 'rule-based, one pass');
+        tipRow(tip, v(r.rep), 'rule-based, repeated passes');
+        if (r.cited) tipRow(tip, v(r.cited), 'transformer (Steinberg)');
+        tipRow(tip, v(r.net.f50), `transformer [${v(r.net.lo)}, ${v(r.net.hi)}], ` + pct(r.net.f50, 0) + ' of the table');
+      });
+    });
+  }
+
+  const byName = name => FIG5.find(r => r.name === name);
+
+  function drawFig3(host) {
+    const W = host.clientWidth;
+    if (!W) return;
+    const P = FIG3.panels, cols = W >= 520 ? 2 : 1, gx = 26, gy = 20;
+    const M = { l: 42, r: 8, t: 30, b: 44 };
+    const pw = (W - (cols - 1) * gx) / cols;
+    const ph = Math.round(Math.max(210, Math.min(250, 0.75 * pw)));
+    const nrow = Math.ceil(P.length / cols);
+    const svg = freshSvg(host, W, nrow * ph + (nrow - 1) * gy);
+    const tip = tipFor(host);
+    const last = FIG3.budget / FIG3.every - 1;
+    P.forEach((p, k) => {
+      const ox = (k % cols) * (pw + gx), oy = Math.floor(k / cols) * (ph + gy);
+      const x0 = ox + M.l, x1 = ox + pw - M.r, y0 = oy + M.t, y1 = oy + ph - M.b;
+      const X = s => x0 + s / FIG3.budget * (x1 - x0);
+      const Y = v => y1 - v * (y1 - y0);
+      const path = a => a.map((v, i) => (i ? 'L' : 'M') + X((i + 1) * FIG3.every).toFixed(1) + ',' + Y(v / 1000).toFixed(1)).join('');
+
+      [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+        svgEl('line', { x1: x0, x2: x1, y1: Y(v), y2: Y(v), class: v === 0 ? 'axisline' : 'gridline' }, svg);
+        if (v === 0 || v === 0.5 || v === 1) svgEl('text', { x: x0 - 7, y: Y(v) + 4, 'text-anchor': 'end', class: 'ax-tick' }, svg).textContent = pct(v, 0);
+      });
+      svgEl('line', { x1: x0, x2: x0, y1: y0, y2: y1, class: 'axisline' }, svg);
+      [0, 10000, 20000, 30000].forEach(s =>
+        svgEl('text', { x: X(s), y: y1 + 19, 'text-anchor': 'middle', class: 'ax-tick' }, svg).textContent = s ? s / 1000 + 'k' : '0');
+      svgEl('text', { x: (x0 + x1) / 2, y: y1 + 38, 'text-anchor': 'middle', class: 'ax-title' }, svg).textContent = 'training steps';
+      svgEl('text', { x: ox, y: oy + 14, class: 'row-label' }, svg).textContent = pct(p.frac, 0) + ' of the table';
+
+      p.groups.forEach(g => g.runs.forEach(r => svgEl('path', { d: path(r.train), class: 's-line s-train' }, svg)));
+      p.groups.forEach(g => g.runs.forEach(r =>
+        svgEl('path', { d: path(r.test), class: 's-line thin ' + (g.comm ? 's-comm' : 's-noncomm') }, svg)));
+      p.groups.forEach(g => g.runs.forEach(r => {
+        if (r.hit) marker(svg, g.comm, X(r.hit), Y(r.test[r.test.length - 1] / 1000), 3.5, (g.comm ? 'f-comm' : 'f-noncomm') + ' ring');
+      }));
+
+      const cross = svgEl('line', { y1: y0, y2: y1, class: 'crosshair', visibility: 'hidden' }, svg);
+      const hit = svgEl('rect', { x: x0, y: y0 - 10, width: x1 - x0, height: y1 - y0 + 10, class: 'hit' }, svg);
+      hit.addEventListener('pointermove', e => {
+        const px = e.clientX - svg.getBoundingClientRect().left;
+        const i = Math.max(0, Math.min(last, Math.round((px - x0) / (x1 - x0) * (last + 1)) - 1));
+        const step = (i + 1) * FIG3.every;
+        cross.setAttribute('x1', X(step));
+        cross.setAttribute('x2', X(step));
+        cross.setAttribute('visibility', 'visible');
+        tip.replaceChildren();
+        tipHead(tip, `step ${int(step)}, ${pct(p.frac, 0)} of the table`);
+        p.groups.forEach(g => {
+          const v = g.runs.map(r => r.test[Math.min(i, r.test.length - 1)] / 1000).sort((a, b) => a - b);
+          const done = g.runs.filter(r => r.hit && r.hit <= step).length;
+          tipRow(tip, pct(v[v.length >> 1], 0), `${plain(g.name)}, median; ${done} of ${g.runs.length} runs at 95%`, seriesKey(g.comm));
+        });
+        showTip(host, tip, X(step), (y0 + y1) / 2);
+      });
+      hit.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); tip.hidden = true; });
+    });
+  }
+
+  function drawFig4(host) {
+    const W = host.clientWidth;
+    if (!W) return;
+    const M = { l: 42, r: 10, t: 4, b: 48 };
+    const head = 34, plotH = 78, gap = 12, rowH = head + plotH + gap;
+    const yEnd = M.t + FIG4.length * rowH - gap;
+    const lo = 0.08, hi = 0.82;
+    const X = f => M.l + (f - lo) / (hi - lo) * (W - M.l - M.r);
+    const svg = freshSvg(host, W, yEnd + M.b);
+    const tip = tipFor(host);
+    const ticks = W < 440 ? [0.2, 0.4, 0.6, 0.8] : [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];
+
+    FIG4.forEach((p, k) => {
+      const y0 = M.t + k * rowH + head, y1 = y0 + plotH;
+      const Y = c => y1 - c / 5 * plotH;
+      const label = richText(svg, p.groups[0].name + ' and ' + p.groups[1].name, { x: 0, y: y0 - 16, class: 'row-label' });
+      svgEl('tspan', { class: 'row-sub', dx: 6 }, label).textContent = 'n = ' + p.n;
+      ticks.forEach(v => svgEl('line', { x1: X(v), x2: X(v), y1: y0, y2: y1, class: 'gridline' }, svg));
+      svgEl('line', { x1: M.l, x2: W - M.r, y1: Y(5), y2: Y(5), class: 'gridline' }, svg);
+      svgEl('line', { x1: M.l, x2: W - M.r, y1: y1, y2: y1, class: 'axisline' }, svg);
+      svgEl('line', { x1: M.l, x2: M.l, y1: Y(5), y2: y1, class: 'axisline' }, svg);
+      svgEl('line', { x1: M.l, x2: W - M.r, y1: Y(2.5), y2: Y(2.5), class: 'refline' }, svg);
+      [[0, '0/5'], [5, '5/5']].forEach(([c, s]) =>
+        svgEl('text', { x: M.l - 7, y: Y(c) + 4, 'text-anchor': 'end', class: 'ax-tick' }, svg).textContent = s);
+      p.groups.forEach(g => {
+        const cls = g.comm ? 's-comm' : 's-noncomm';
+        svgEl('path', { d: g.pts.map(([f, c], i) => (i ? 'L' : 'M') + X(f).toFixed(1) + ',' + Y(c).toFixed(1)).join(''), class: 's-line ' + cls }, svg);
+      });
+      p.groups.forEach(g => g.pts.forEach(([f, c]) => marker(svg, g.comm, X(f), Y(c), 3.5, (g.comm ? 'f-comm' : 'f-noncomm') + ' ring')));
+
+      const fr = [...new Set(p.groups.flatMap(g => g.pts.map(q => q[0])))].sort((a, b) => a - b);
+      const hit = svgEl('rect', { x: M.l, y: y0 - 6, width: W - M.l - M.r, height: plotH + 12, class: 'hit' }, svg);
+      hit.addEventListener('pointermove', e => {
+        const px = e.clientX - svg.getBoundingClientRect().left;
+        const f = fr.reduce((a, b) => Math.abs(X(b) - px) < Math.abs(X(a) - px) ? b : a);
+        tip.replaceChildren();
+        tipHead(tip, `f = ${f}, ${int(Math.round(f * p.n * p.n))} entries`);
+        p.groups.forEach(g => {
+          const q = g.pts.find(q => q[0] === f);
+          if (q) tipRow(tip, q[1] + ' of 5', 'runs, ' + plain(g.name), seriesKey(g.comm));
+        });
+        showTip(host, tip, X(f), (y0 + y1) / 2);
+      });
+      hit.addEventListener('pointerleave', () => { tip.hidden = true; });
+    });
+
+    ticks.forEach(v => svgEl('text', { x: X(v), y: yEnd + 20, 'text-anchor': 'middle', class: 'ax-tick' }, svg).textContent = String(v));
+    richText(svg, 'fraction *f* of the table used for training', { x: (M.l + W - M.r) / 2, y: yEnd + 40, 'text-anchor': 'middle', class: 'ax-title' });
+  }
+
+  function drawFig6(host) {
+    const W = host.clientWidth;
+    if (!W) return;
+    const M = { l: W < 480 ? 104 : 132, r: 14, t: 10, b: 48 };
+    const rowH = 32, yEnd = M.t + FIG6.length * rowH;
+    const lo = 0.15, hi = 0.65;
+    const X = f => M.l + (f - lo) / (hi - lo) * (W - M.l - M.r);
+    const svg = freshSvg(host, W, yEnd + M.b);
+    const ticks = W < 480 ? [0.2, 0.4, 0.6] : [0.2, 0.3, 0.4, 0.5, 0.6];
+    ticks.forEach(v => {
+      svgEl('line', { x1: X(v), x2: X(v), y1: M.t, y2: yEnd, class: 'gridline' }, svg);
+      svgEl('text', { x: X(v), y: yEnd + 20, 'text-anchor': 'middle', class: 'ax-tick' }, svg).textContent = String(v);
+    });
+    svgEl('line', { x1: M.l, x2: W - M.r, y1: yEnd, y2: yEnd, class: 'axisline' }, svg);
+    svgEl('text', { x: (M.l + W - M.r) / 2, y: yEnd + 40, 'text-anchor': 'middle', class: 'ax-title' }, svg).textContent = 'threshold, as a fraction of the table';
+
+    FIG6.forEach((r, i) => {
+      const g = byName(r.name), y = M.t + rowH * (i + 0.5);
+      const c = g.comm ? 's-comm' : 's-noncomm';
+      const label = richText(svg, r.name, { x: 0, y: y + 5, class: 'row-label' });
+      svgEl('tspan', { class: 'row-sub', dx: 6 }, label).textContent = 'n = ' + g.n;
+      svgEl('line', { x1: X(g.net.f50), x2: X(r.b60.f50), y1: y, y2: y, class: 'whisker ' + c }, svg);
+      marker(svg, g.comm, X(g.net.f50), y, 4.5, 'hollow ' + c);
+      marker(svg, g.comm, X(r.b60.f50), y, 5.5, (g.comm ? 'f-comm' : 'f-noncomm') + ' ring');
+      rowHit(svg, host, y, rowH, W, tip => {
+        tipHead(tip, plain(r.name) + ', threshold');
+        tipRow(tip, g.net.f50.toFixed(2), '30,000 steps');
+        tipRow(tip, r.b60.f50.toFixed(2), `60,000 steps [${r.b60.lo.toFixed(2)}, ${r.b60.hi.toFixed(2)}]`);
+        tipRow(tip, `${r.late[0]} of ${r.late[1]}`, 'successful runs past step 30,000');
+      });
+    });
+  }
+
+  function table(id, head, rows) {
+    const host = document.getElementById(id);
+    if (!host) return;
+    const t = document.createElement('table');
+    t.className = 'data-table';
+    const tr = t.createTHead().insertRow();
+    head.forEach((h, k) => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = h;
+      if (k) th.className = 'num';
+      tr.appendChild(th);
+    });
+    const body = t.createTBody();
+    rows.forEach(r => {
+      const row = body.insertRow();
+      r.forEach((v, k) => {
+        const td = row.insertCell();
+        td.textContent = v;
+        if (k) td.className = 'num';
+      });
+    });
+    host.replaceChildren(t);
+  }
+
+  table('fig1-table', ['$m/n^{3/2}$', ...FIG1.series.map(s => '$' + s.tex + '$')],
+    FIG1.grid.map((g, i) => [g.toFixed(2), ...FIG1.series.map(s => pct(s.acc[i], 0))]));
+  table('fig2-table', ['Algorithm', 'Entries', 'Fraction of the table'],
+    FIG2.rows.map(r => [r.label + (r.note ? ' (' + r.note + ')' : ''),
+      int(r.cells), pct(r.cells / FIG2.total, 1)]));
+  table('fig5-table', ['Group', 'Order', 'Rule-based, one pass', 'Rule-based, repeated passes', 'Transformer', '90% interval', 'Transformer, fraction', '90% interval'],
+    FIG5.map(r => {
+      const v = f => u32(f, r.n).toFixed(2);
+      return ['$' + r.tex + '$', String(r.n), v(r.one), v(r.rep),
+        v(r.net.f50), v(r.net.lo) + ' to ' + v(r.net.hi),
+        pct(r.net.f50, 1), pct(r.net.lo, 1) + ' to ' + pct(r.net.hi, 1)];
+    }));
+
+  table('fig3-table', ['Group', 'Fraction', 'Seed', 'Step reaching 95%', 'Best test accuracy'],
+    FIG3.panels.flatMap(p => p.groups.flatMap(g => g.runs.map((r, s) =>
+      ['$' + byName(g.name).tex + '$', String(p.frac), String(s), r.hit ? int(r.hit) : 'not within 30,000', pct(Math.max(...r.test) / 1000, 1)]))));
+  {
+    const fr = [...new Set(FIG4.flatMap(p => p.groups.flatMap(g => g.pts.map(q => q[0]))))].sort((a, b) => a - b);
+    const gs = FIG4.flatMap(p => p.groups);
+    table('fig4-table', ['$f$', ...gs.map(g => '$' + byName(g.name).tex + '$')],
+      fr.map(f => [String(f), ...gs.map(g => { const q = g.pts.find(q => q[0] === f); return q ? q[1] + '/5' : ''; })]));
+  }
+  table('fig6-table', ['Group', '30,000 steps', '60,000 steps', '90% interval', 'Successful runs past step 30,000'],
+    FIG6.map(r => {
+      const g = byName(r.name);
+      return ['$' + g.tex + '$', g.net.f50.toFixed(3), r.b60.f50.toFixed(3), r.b60.lo.toFixed(3) + ' to ' + r.b60.hi.toFixed(3), r.late[0] + ' of ' + r.late[1]];
+    }));
+
+  const tocInline = document.querySelector('.toc-inline');
+  const tocList = document.querySelector('.toc ol');
+  if (tocInline && tocList) {
+    tocInline.appendChild(tocList.cloneNode(true));
+    tocInline.hidden = false;
+  }
+
+  const tocLinks = [...document.querySelectorAll('.toc a')];
+  const tocTargets = tocLinks.map(a => document.getElementById(a.hash.slice(1)));
+  const spy = () => {
+    const line = window.innerHeight * 0.3;
+    let cur = -1;
+    tocTargets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= line) cur = i; });
+    const root = document.documentElement;
+    if (window.scrollY > 0 && window.innerHeight + window.scrollY >= root.scrollHeight - 2) cur = tocTargets.length - 1;
+    tocLinks.forEach((a, i) => {
+      a.classList.toggle('active', i === cur);
+      if (i === cur) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  };
+  let spyQueued = false;
+  window.addEventListener('scroll', () => {
+    if (spyQueued) return;
+    spyQueued = true;
+    requestAnimationFrame(() => { spyQueued = false; spy(); });
+  }, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(spy).observe(document.querySelector('main'));
+  spy();
+
+  const figs = [['fig1-plot', drawFig1], ['fig2-plot', drawFig2], ['fig3-plot', drawFig3], ['fig4-plot', drawFig4], ['fig5-plot', drawFig5], ['fig6-plot', drawFig6]]
+    .map(([id, draw]) => [document.getElementById(id), draw]).filter(([host]) => host);
+  const widths = new Map();
+  const render = () => figs.forEach(([host, draw]) => {
+    const w = host.clientWidth;
+    if (widths.get(host) === w) return;
+    widths.set(host, w);
+    draw(host);
+  });
+  render();
+  let timer;
+  window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(render, 120); });
+})();
+  </script>
+</body>
+</html>
