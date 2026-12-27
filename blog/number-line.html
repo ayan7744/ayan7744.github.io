@@ -147,14 +147,14 @@
 <div class="tldr">
 <p class="tldr-label">Summary</p>
 <ul>
-  <li>Numbers, like all other words, correspond to vectors inside a language model. They fall approximately on a curve, in numerical order, and are more closely packed at the high end of the range, approximately logarithmically. I wanted to know why. Two obvious possibilities are that numbers occurring more frequently in the training data would occupy more space (<em>frequency</em>); and that numbers which could be predicted more confidently would occupy more space (<em>uncertainty</em>).</li>
+  <li>Numbers, like all other words, correspond to vectors inside a language model. They fall approximately on a curve, in numerical order, and are more closely packed at the high end of the range, approximately logarithmically. Two obvious possibilities are that numbers occurring more frequently in the training data would occupy more space (<em>frequency</em>); and that numbers which could be predicted more confidently would occupy more space (<em>uncertainty</em>).</li>
   <li>I trained various small transformers on synthetic datasets designed so that I could vary either frequency or uncertainty independently. Uncertainty proved an excellent predictor of the spacing; frequency had little effect.</li>
   <li>I then applied similar tests to OLMo-2 (1B parameters). Here the numbers are spaced approximately logarithmically, but neither frequency nor uncertainty accounts for the finer variation. So I don’t know the answer.</li>
 </ul>
 </div>
 
 <h3 id="question">Question</h3>
-<p>A language model doesn’t "read" the input text as such. Instead it chops the text up into a sequence of tokens, each of which it represents by an associated vector, learned from the training data. The model turns the text so far into a single vector, a kind of summary, which I’ll call its final state. Each token also has a second vector, and the better this matches the final state, the more likely the model considers that token to come next. I’ll refer to the two vectors of a token as its input and output vectors.</p>
+<p>A language model chops text up into a sequence of tokens, each of which it represents by an associated vector, learned from the training data. The model turns the text so far into a single vector, a kind of summary, which I’ll call its final state. Each token also has a second vector, and the better this matches the final state, the more likely the model considers that token to come next. I’ll refer to the two vectors of a token as its input and output vectors.</p>
 <p>In the models here, numbers such as 57 form individual tokens. Initially there is no reason why the vector representing 57 should be any closer to that representing 58 than to any other number. However, after training, the various number tokens lie roughly in numerical order along some curve, analogous to a number line. They are not uniformly spaced. <a href="https://arxiv.org/abs/2603.20642" target="_blank">Cacioli (2026a)</a> examined a range of models and found an approximately logarithmic spacing, so that, for example, 10 to 20 spans a similar distance to 100 to 200. One may ask why this particular scaling.</p>
 <p>I had 2 guesses.</p>
 <ul>
