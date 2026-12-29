@@ -166,16 +166,8 @@ button { font: inherit; }
 }
 .paper-title { font-size: 1.05em; }
 .paper-status { color: var(--muted-color); font-size: 0.9em; }
-/* Links to a paper: no underlines, separated by dots. */
+/* Keeps the links of one entry together when they wrap. */
 .paper-links { display: inline-block; }
-.paper-links .resource-link { text-decoration: none; }
-.paper-links .resource-link:hover { text-decoration: underline; }
-.paper-links .resource-link + .resource-link::before {
-  content: "\00b7";
-  display: inline-block; /* keeps the hover underline off the dot */
-  margin-right: 0.3em;
-  color: var(--underline-color);
-}
 .research-subheading {
   margin: 39.6px 0 19.8px;
   color: var(--muted-color);
@@ -193,7 +185,16 @@ button { font: inherit; }
   font-family: inherit;
   font-size: 0.9em;
   font-weight: 400;
+  text-decoration: none;
   white-space: nowrap;
+}
+.resource-link:hover { text-decoration: underline; }
+/* Dots between the links of one entry. */
+.resource-link + .resource-link::before {
+  content: "\00b7";
+  display: inline-block; /* keeps the hover underline off the dot */
+  margin-right: 0.3em;
+  color: var(--underline-color);
 }
 .abstract-text {
   margin-top: 10.8px;
